@@ -76,7 +76,6 @@ bb/
 
 **Development (.env)**:
 ```env
-VITE_OPENAI_API_KEY=your_dev_key    # Client-side (dev only)
 OPENAI_API_KEY=your_server_key       # Server-side
 OPENAI_MODEL=gpt-4o-mini            # Optional
 ```
@@ -119,9 +118,9 @@ const allowedOrigins = [
 ### 4. API Key Management
 
 **Development**:
-- Direct API calls from browser
-- Key in `VITE_OPENAI_API_KEY`
-- Only for local testing
+- `npm run dev` serves `/api/openai` locally (Vite middleware in `vite.config.js` running `api/openai.js`)
+- Key in server-side `OPENAI_API_KEY` (`.env`)
+- Never exposed to client
 
 **Production**:
 - Proxy through `/api/openai`

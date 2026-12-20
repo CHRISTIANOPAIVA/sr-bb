@@ -1,5 +1,12 @@
 # Changelog - Security & Architecture Improvements
 
+## 2026-12-20 - Chave da OpenAI só no servidor
+
+- **Removido**: chamada direta do navegador para a OpenAI com `VITE_OPENAI_API_KEY` (a chave ia para o bundle).
+- **Alterado**: `src/SrBB.jsx` sempre usa o proxy `/api/openai`.
+- **Adicionado**: middleware em `vite.config.js` que serve `api/openai.js` no `npm run dev`, lendo `OPENAI_API_KEY` do `.env`.
+- **Ação**: apague `VITE_OPENAI_API_KEY` do `.env` local e da Vercel, se existir.
+
 ## 2025-10-31 - Critical Security Fixes & Refactoring
 
 ### 🔴 CRITICAL - Security Fixes

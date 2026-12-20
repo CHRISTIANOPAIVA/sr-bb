@@ -208,58 +208,30 @@ const SrBB = () => {
   const progressoBadgeLabel = curriculoDisponivel
     ? `${overallProgress}% do currículo estudado`
     : (curriculumLoading ? 'Carregando currículo...' : 'Currículo indisponível');
-  const openaiKey = import.meta.env.VITE_OPENAI_API_KEY;
-  const OPENAI_DIRECT_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+  // A chave da OpenAI fica so no servidor: toda chamada passa pelo proxy
+  // (api/openai.js na Vercel; no `npm run dev`, servido pelo vite.config.js).
   const OPENAI_PROXY_ENDPOINT = import.meta.env.VITE_OPENAI_PROXY_URL || '/api/openai';
   const OPENAI_MODEL = import.meta.env.VITE_OPENAI_MODEL || 'gpt-4o-mini';
-  const useOpenAIProxy = import.meta.env.PROD || import.meta.env.VITE_USE_OPENAI_PROXY === 'true';
 
   const callOpenAI = async ({ messages, maxTokens = 2000, temperature = 0.75 }) => {
-    if (!useOpenAIProxy && !openaiKey) {
-      const error = new Error('OpenAI API key is missing');
-      error.code = 'API_KEY_MISSING';
-      throw error;
-    }
-
-    const endpoint = useOpenAIProxy ? OPENAI_PROXY_ENDPOINT : OPENAI_DIRECT_ENDPOINT;
-    const headers = {
-      'Content-Type': 'application/json'
-    };
-
-    if (!useOpenAIProxy) {
-      headers.Authorization = `Bearer ${openaiKey}`;
-    }
-
-    const body = useOpenAIProxy
-      ? {
-          model: OPENAI_MODEL,
-          temperature,
-          maxTokens,
-          messages
-        }
-      : {
-          model: OPENAI_MODEL,
-          temperature,
-          max_tokens: maxTokens,
-          messages
-        };
-
-    const response = await fetch(endpoint, {
+    const response = await fetch(OPENAI_PROXY_ENDPOINT, {
       method: 'POST',
-      headers,
-      body: JSON.stringify(body)
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: OPENAI_MODEL, temperature, maxTokens, messages })
     });
 
     if (!response.ok) {
-      let detail = `HTTP ${response.status}`;
+      const raw = await response.text();
+      let detail = raw || `HTTP ${response.status}`;
       try {
-        const errorBody = await response.json();
-        detail = errorBody?.error?.message || JSON.stringify(errorBody);
+        const errorBody = JSON.parse(raw);
+        const message = errorBody?.error?.message || errorBody?.error;
+        detail = typeof message === 'string' ? message : raw;
       } catch {
-        detail = await response.text();
+        // corpo nao-JSON: mantem o texto cru
       }
       const error = new Error(detail);
-      error.code = 'OPENAI_REQUEST_FAILED';
+      error.code = /OPENAI_API_KEY is not set/.test(detail) ? 'API_KEY_MISSING' : 'OPENAI_REQUEST_FAILED';
       throw error;
     }
 
@@ -273,7 +245,7 @@ const SrBB = () => {
 
   const handleOpenAIError = (error, fallbackMessage) => {
     if (error?.code === 'API_KEY_MISSING') {
-      return createAssistantMessage('🔐 **Configuração necessária:** defina `OPENAI_API_KEY` nas variáveis de ambiente do servidor (Vercel) ou `VITE_OPENAI_API_KEY` no `.env` local para ativar as respostas inteligentes do Sr. BB.');
+      return createAssistantMessage('🔐 **Configuração necessária:** defina `OPENAI_API_KEY` nas variáveis de ambiente do servidor (Vercel) ou no `.env` local para ativar as respostas inteligentes do Sr. BB.');
     }
 
     console.error('OpenAI error:', error);

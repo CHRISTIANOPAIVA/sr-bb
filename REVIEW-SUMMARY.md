@@ -175,8 +175,8 @@ if (allowedOrigins.includes(origin)) {
 
 ### Immediate (CRITICAL)
 1. **Revoke exposed API keys** from OpenAI dashboard:
-   - `sk-proj-_5GHeiRink90Hibr4Y8I8Ny2ha2Lw_C_...`
-   - `sk-proj-0-p8GdEzmJx1XqzsZPZjmu0GMgu4SGo3x...`
+   - `sk-proj-_5GHei...`
+   - `sk-proj-0-p8Gd...`
 
 2. **Generate new API keys** at https://platform.openai.com/api-keys
 

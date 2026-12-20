@@ -210,8 +210,7 @@ Sugestões de Revisão
 2. **Build Command**: `npm run build`
 3. **Output Directory**: `dist`
 4. **Serverless proxy**: o arquivo `api/openai.js` encaminha as requisições do frontend para a OpenAI, evitando expor a chave no cliente.
-   - Em produção (ou se definir `VITE_USE_OPENAI_PROXY=true`), o app envia as requisições para `/api/openai`.
-   - Em desenvolvimento local, continue usando o `.env` com `VITE_OPENAI_API_KEY` para chamadas diretas.
+   - O app sempre envia as requisições para `/api/openai`. No `npm run dev`, o `vite.config.js` serve essa mesma função localmente, lendo `OPENAI_API_KEY` do `.env`.
 5. **Teste no ambiente de produção**: abra o console do navegador, execute `/disciplina` e `/inicie` e confirme que não há erros de CORS ou 404.
 ✅ Privacy-first
 

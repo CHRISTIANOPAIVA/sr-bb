@@ -7,8 +7,8 @@ Your OpenAI API keys in the `.env` file have been exposed in this code review. Y
 ### 1. Revoke Exposed Keys
 
 Go to your OpenAI dashboard and revoke these keys:
-- `sk-proj-_5GHeiRink90Hibr4Y8I8Ny2ha2Lw_C_...` (VITE_OPENAI_API_KEY)
-- `sk-proj-0-p8GdEzmJx1XqzsZPZjmu0GMgu4SGo3x...` (OPENAI_API_KEY)
+- `sk-proj-_5GHei...` (VITE_OPENAI_API_KEY)
+- `sk-proj-0-p8Gd...` (OPENAI_API_KEY)
 
 **Steps:**
 1. Visit https://platform.openai.com/api-keys
